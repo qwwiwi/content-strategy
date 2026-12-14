@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Студия сценариев</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3ec;color:#153631;font:16px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:20px}header,article,section{border-radius:22px;padding:clamp(16px,3vw,34px);background:white;margin-bottom:14px}header{background:#103c34;color:white}h1,h2,p{margin:0 0 12px}h1,h2{font-size:clamp(29px,4vw,46px);line-height:1.09;letter-spacing:-.04em}small{font-weight:700;letter-spacing:.06em}button,select{font:inherit;cursor:pointer;padding:10px 14px;border-radius:14px;border:1px solid #ccd6d0;background:white;color:#153631}button:hover,button.active,.primary{background:#ccfa91;border-color:#98c958}nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 18px}nav button{text-align:left;font-size:13px;padding:9px;line-height:1.3}nav b{display:block;font-size:17px;margin-bottom:5px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hooks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.hooks button{text-align:left}.text{font-size:clamp(20px,2.3vw,26px);white-space:pre-line;line-height:1.48;padding:20px 0;max-width:800px}.memo{white-space:pre-line}textarea{width:100%;font:inherit;border-radius:10px;padding:12px;border:1px solid #bbc9be}a{color:inherit}dialog{background:#101514;color:white;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:none}#glass{height:74%;overflow:auto;padding:16vh 6vw 58vh;white-space:pre-line;font:600 38px/1.45 system-ui}#bar{padding:12px;justify-content:center}summary{cursor:pointer;font-weight:700}#glass.mirror{transform:scaleX(-1)}@media(max-width:700px){main{padding:10px}nav{grid-template-columns:repeat(4,1fr)}.hooks{grid-template-columns:1fr}#bar{font-size:13px}#bar button{padding:7px}#glass{height:70%}}
+</style><main><header><small>REELS　/　СТУДИЯ СЦЕНАРИЕВ</small><h1 id="title"></h1><p id="intro"></p><select id="filter" aria-label="Цель"></select></header>
+<nav></nav><article id="card"><small id="tag"></small><h2 id="headline"></h2><p id="reason"></p><b>Хук · выбери первую фразу</b><div class="hooks"><button id="a"></button><button id="b"></button></div>
+<div class="row"><button class="primary" id="copy">Скопировать для Edits</button><button id="start">Телесуфлёр ↗</button><span id="duration"></span></div>
+<div class="text" id="speech"></div><button id="next">Следующий ролик →</button></article>
+<section><h2>Монтаж одного дубля</h2><div id="shots"></div><a id="source" target="_blank" rel="noopener"></a></section>
+<section><details open><summary>Обратная связь по ролику</summary><textarea rows="3" id="note" placeholder="Что оставить? Что звучит чужим? Какая фраза сработала?"></textarea><div class="row"><button id="save">Скачать все заметки</button><small id="state">Заметки остаются в этом браузере</small></div></details></section>
+<section id="extra"><h2>Материалы для съёмки</h2><div class="memo" id="memo"></div></section></main>
+<dialog><div id="glass"></div><div id="bar" class="row"><button id="play">Старт</button><button id="reset">Сначала</button><button id="minus">А−</button><button id="plus">А+</button><button id="flip">Зеркало</button><label>Скорость <input type="range" id="speed" min="8" max="110" value="32"></label><button id="close">Закрыть</button></div></dialog>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id),items=data.items,nav=document.querySelector('nav'),dlg=document.querySelector('dialog'),glass=$('glass'),notes={},key='scripts:'+data.title;
+let index=0,h='a',run=false,last=0,size=38,pos=0;
+try{Object.assign(notes,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+document.title=$('title').textContent=data.title;$('intro').textContent=data.intro||'';$('memo').textContent=data.memo||'';$('extra').hidden=!data.memo;
+for(let g of ['Все цели',...new Set(items.map(r=>r.goal))])$('filter').add(new Option(g,g));
+function visible(){return items.map((r,i)=>i).filter(i=>!$('filter').selectedIndex||items[i].goal===$('filter').value)}
+function show(i,hook='a'){
+index=i;h=hook;const r=items[i];nav.replaceChildren();
+for(const n of visible()){let b=document.createElement('button'),v=document.createElement('b');v.textContent=items[n].day;b.append(v,items[n].goal);b.title=items[n].title;b.classList.toggle('active',n===i);b.onclick=()=>show(n);nav.append(b)}
+$('tag').textContent=r.day+'  /  '+r.goal;$('headline').textContent=r.title;$('reason').textContent=r.reason;
+for(const a of ['a','b']){$(a).textContent=(a==='a'?'А · ':'Б · ')+r[a];$(a).classList.toggle('active',a===h);$(a).onclick=()=>show(i,a)}
+const txt=[r[h],r.speech,r.cta].join('\n\n');$('speech').textContent=txt;$('duration').textContent='≈ '+Math.round(txt.split(/\s+/).length/2.25)+' сек.';$('copy').textContent='Скопировать для Edits';$('note').value=notes[i]||'';
+$('shots').replaceChildren();for(let [k,v] of [['Первые 3 секунды',r.shot],['Основная часть',r.middle],['Финальная надпись',r.end],['Что считать',r.metric]]){let p=document.createElement('p'),b=document.createElement('b');b.textContent=k+' · ';p.append(b,v);$('shots').append(p)}
+$('source').hidden=!r.url;$('source').href=r.url||'';$('source').textContent=r.ref||'Открыть пример';}
+$('next').onclick=()=>{let v=visible();show(v[(v.indexOf(index)+1)%v.length]);$('card').scrollIntoView()};
+$('filter').onchange=()=>show(visible()[0]);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('speech').textContent);$('copy').textContent='Скопировано ✓'}catch{let r=document.createRange();r.selectNodeContents($('speech'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Текст выделен · скопируй вручную'}};
+$('note').oninput=()=>{notes[index]=$('note').value;try{localStorage.setItem(key,JSON.stringify(notes))}catch{$('state').textContent='Скачай заметки перед закрытием'}};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([items.map((r,i)=>r.day+' · '+r.title+'\n'+(notes[i]||'')).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='feedback.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+function stop(){run=false;$('play').textContent='Старт'}
+function tick(t){if(!run)return;pos+=Math.min(t-last,75)*Number($('speed').value)/1000;last=t;glass.scrollTop=pos;if(glass.scrollTop+glass.clientHeight>=glass.scrollHeight-1)stop();else requestAnimationFrame(tick)}
+$('start').onclick=()=>{glass.textContent=$('speech').textContent;dlg.showModal();glass.scrollTop=0;stop()};$('play').onclick=()=>{if(run)return stop();run=true;pos=glass.scrollTop;last=performance.now();$('play').textContent='Пауза';requestAnimationFrame(tick)};
+$('reset').onclick=()=>{stop();glass.scrollTop=0};$('close').onclick=()=>dlg.close();dlg.onclose=stop;glass.onpointerdown=stop;glass.onwheel=stop;$('flip').onclick=()=>glass.classList.toggle('mirror');for(let n of [-1,1])$(n<0?'minus':'plus').onclick=()=>{size=Math.max(18,Math.min(85,size+4*n));glass.style.fontSize=size+'px'};show(0)
+</script></html>
