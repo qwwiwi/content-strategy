@@ -62,7 +62,7 @@ class RhythmTest(unittest.TestCase):
 class StrategyTest(unittest.TestCase):
     def test_strategy_covers_business_events_channels_and_emotion(self) -> None:
         text = read("references/strategy.md")
-        for heading in ("Пойми бизнес", "Выбери конверсионное событие", "Разложи площадки", "Найди эмоцию", "Собери план"):
+        for heading in ("Пойми бизнес", "Выбери конверсионное событие", "Разложи площадки", "Выбери категорию", "Найди эмоцию", "Собери план"):
             self.assertRegex(text, rf"(?m)^## \d\. {heading}")
         self.assertIn("references/strategy.md", read("SKILL.md"))
 
