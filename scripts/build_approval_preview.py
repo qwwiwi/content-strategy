@@ -17,7 +17,7 @@ import logging
 import re
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 LOG = logging.getLogger("build_approval_preview")
 
@@ -124,14 +124,24 @@ def parse(path: Path) -> Draft:
     return draft
 
 
+def inside(path: Path, folder: Path) -> bool:
+    """Tell whether the path leads to a regular file that really lies inside the folder."""
+    return path.is_file() and path.resolve().is_relative_to(folder.resolve())
+
+
+def file_name(value: str) -> str:
+    """Return only the file name of a path written by the author: folders may be private."""
+    # The Windows flavour splits on both slashes.
+    return PureWindowsPath(value).name
+
+
 def local_image(draft: Draft, folder: Path) -> Path | None:
     """Return the cover file, only when it is an image inside the drafts folder."""
     value = draft.get("cover")
     if not value:
         return None
     path = (draft.path.parent / value).resolve()
-    inside = path.is_relative_to(folder.resolve())
-    return path if inside and path.is_file() and path.suffix.lower() in IMAGE_TYPES else None
+    return path if inside(path, folder) and path.suffix.lower() in IMAGE_TYPES else None
 
 
 def check(draft: Draft, folder: Path) -> list[str]:
@@ -159,34 +169,45 @@ def check(draft: Draft, folder: Path) -> list[str]:
     if "<<" in draft.text + "".join(draft.fields.values()):
         errors.append("Остались незаполненные места")
     if draft.get("cover") and local_image(draft, folder) is None:
-        errors.append(f"Обложка не открывается: {draft.get('cover')}. Нужна картинка в папке черновиков")
+        errors.append(f"Обложка не открывается: {file_name(draft.get('cover'))}. Нужна картинка в папке черновиков")
     if unit in COVER_REQUIRED and not draft.get("cover"):
         errors.append("Нет обложки (cover)")
     video = draft.get("video")
-    if video and not (draft.path.parent / video).is_file():
-        errors.append(f"Видео не найдено: {video}")
+    if video and not inside(draft.path.parent / video, folder):
+        errors.append(f"Видео не найдено в папке черновиков: {file_name(video)}")
     if unit == "reel":
         word, caption = draft.get("codeword"), draft.sections.get("Подпись", "")
         if not word:
-            errors.append("Нет кодового слова (codeword)")
+            errors.append("Нет кодового слова (codeword). Если по слову ничего не выдаёте, напишите «нет»")
         if not caption:
             errors.append("Нет раздела «## Подпись»")
-        elif word and word not in caption:
+        elif word and word.lower() != "нет" and word not in caption:
             errors.append(f"В подписи нет слова {word}")
     if unit == "youtube":
         if "Описание" not in draft.sections:
             errors.append("Нет раздела «## Описание»")
-        elif len(set(URL.findall(draft.sections["Описание"]))) != 1:
+        elif len(URL.findall(draft.sections["Описание"])) != 1:
             errors.append("В описании должна быть ровно одна ссылка")
     return errors
 
 
 def load(folder: Path) -> list[Draft]:
-    """Parse and check every `*.md` of the folder except README.md, in file name order."""
-    drafts = [parse(path) for path in sorted(folder.glob("*.md")) if path.name.lower() != "readme.md"]
-    for draft in drafts:
+    """Parse and check every `*.md` of the folder except README.md, in file name order.
+
+    A name that is not a regular file of the folder (a link leading outside, a broken link,
+    a directory) is not read and stays on the page as a waiting draft.
+    """
+    drafts = []
+    for path in sorted(folder.glob("*.md")):
+        if path.name.lower() == "readme.md":
+            continue
+        if not inside(path, folder):
+            drafts.append(Draft(path, errors=["Не обычный файл из папки черновиков"]))
+            continue
+        draft = parse(path)
         if not draft.errors:
             draft.errors = check(draft, folder)
+        drafts.append(draft)
     return drafts
 
 
@@ -196,19 +217,41 @@ def esc(text: str) -> str:
     return re.sub(r"&lt;&lt;(?:PLACEHOLDER:\s*)?(.*?)&gt;&gt;", r"<mark>нет данных: \1</mark>", safe, flags=re.DOTALL)
 
 
+def cut_links(paragraph: str) -> tuple[str, list[str]]:
+    """Replace links with numbered marks, so that bold markup never reaches inside a link.
+
+    Args:
+        paragraph: Raw text without NUL characters.
+
+    Returns:
+        The text with `\\0<number>\\0` marks and the ready link tags by number.
+    """
+    pieces: list[str] = []
+    links: list[str] = []
+    last = stars = 0
+    for match in URL.finditer(paragraph):
+        url, before = match[0], paragraph[last:match.start()]
+        stars += before.count("**")
+        # `**` at the end of a link closes bold text opened before it.
+        if url.endswith("**") and stars % 2:
+            url = url[:-2].rstrip(".,:;!?)]")
+        safe = html.escape(url)
+        pieces += [before, f"\0{len(links)}\0"]
+        links.append(f'<a href="{safe}" rel="noreferrer">{safe}</a>')
+        last = match.start() + len(url)
+    pieces.append(paragraph[last:])
+    return "".join(pieces), links
+
+
 def rich(text: str) -> str:
     """Render message text: paragraphs, **bold** and http links, everything else escaped."""
     parts: list[str] = []
-    for paragraph in re.split(r"\n\s*\n", text.strip()):
+    for paragraph in re.split(r"\n\s*\n", text.replace("\0", "").strip()):
         if not paragraph:
             continue
-        pieces, last = [], 0
-        for match in URL.finditer(paragraph):
-            url = html.escape(match[0])
-            pieces += [esc(paragraph[last:match.start()]), f'<a href="{url}" rel="noreferrer">{url}</a>']
-            last = match.end()
-        pieces.append(esc(paragraph[last:]))
-        joined = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", "".join(pieces), flags=re.DOTALL)
+        marked, links = cut_links(paragraph)
+        bold = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(marked), flags=re.DOTALL)
+        joined = re.sub("\0(\\d+)\0", lambda match: links[int(match[1])], bold)
         parts.append(f"<p>{joined.replace(chr(10), '<br>')}</p>")
     return "".join(parts)
 
@@ -226,7 +269,7 @@ def view(draft: Draft, folder: Path) -> str:
     """Render the draft roughly the way the reader will see it."""
     unit = draft.get("unit")
     cover = cover_tag(draft, folder)
-    video = f'<p class="muted">Видео: {esc(draft.get("video"))}</p>' if draft.get("video") else ""
+    video = f'<p class="muted">Видео: {esc(file_name(draft.get("video")))}</p>' if draft.get("video") else ""
     sections = "".join((f"<h4>{esc(name)}</h4>" if name else "") + rich(text) for name, text in draft.sections.items())
     if unit in ("reel", "youtube"):
         title = f"<h3>{esc(draft.get('title'))}</h3>" if unit == "youtube" else ""
