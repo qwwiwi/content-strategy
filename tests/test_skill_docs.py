@@ -41,6 +41,16 @@ class StandardsTest(unittest.TestCase):
             self.assertTrue(f"references/standards/{name}" in skill, f"SKILL.md does not point to {name}")
 
 
+class RhythmTest(unittest.TestCase):
+    def test_rhythm_template_covers_the_week_and_is_referenced(self) -> None:
+        path = ROOT / "references" / "rhythm.md"
+        self.assertTrue(path.is_file(), "missing rhythm.md")
+        text = path.read_text(encoding="utf-8")
+        for day in ("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"):
+            self.assertTrue(f"| {day} |" in text, f"no row for {day}")
+        self.assertTrue("references/rhythm.md" in read("SKILL.md"), "SKILL.md does not point to rhythm.md")
+
+
 class LinksTest(unittest.TestCase):
     def test_relative_links_lead_to_existing_files(self) -> None:
         for doc in ROOT.rglob("*.md"):

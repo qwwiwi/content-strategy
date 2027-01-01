@@ -21,6 +21,7 @@ description: Создавай продающий контент для Reels и 
 | Reels | references/standards/reel.md, затем headlines.md |
 | Видео на YouTube | references/standards/youtube.md, затем headlines.md |
 | Анонс эфира | references/standards/announcement.md, затем headlines.md |
+| План недели, посты в каналы | references/rhythm.md, это шаблон: заполни его под человека |
 
 Общие правила текста для всех форматов – references/standards/README.md.
 

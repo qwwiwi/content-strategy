@@ -173,6 +173,7 @@ sh ~/.loore/connect.sh finish
 ## Что лежит в репозитории
 
 - [SKILL.md](SKILL.md) — рабочая инструкция агента.
+- [Недельный ритм](references/rhythm.md): шаблон, который заполняют под свой продукт.
 - Стандарты с хорошим и плохим примером: [Reels](references/standards/reel.md), [YouTube](references/standards/youtube.md), [заголовки](references/standards/headlines.md), [анонс эфира](references/standards/announcement.md), [общие правила текста](references/standards/README.md).
 - [Методика и метрики](references/method.md), [Reels и телесуфлёр](references/reels.md), [YouTube](references/long.md), [анализ через Loore](references/research.md).
 - [Пример данных](assets/example.json), [HTML-шаблон](assets/prompt.html), [сборщик](scripts/build.py) и [готовый пример](example.html).
