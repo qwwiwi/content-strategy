@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#ccfa91"/>
+<g font-family="sans-serif" font-size="104" font-weight="700" fill="#153631">
+<text x="70" y="320">Стенка</text>
+<text x="70" y="450">не садится</text>
+</g>
+<path d="M780 200h300l-38 350q-112 46-224 0z" fill="#d98a5b"/>
+</svg>

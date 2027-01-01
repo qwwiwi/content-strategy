@@ -176,6 +176,7 @@ sh ~/.loore/connect.sh finish
 - [Недельный ритм](references/rhythm.md): шаблон, который заполняют под свой продукт.
 - Стандарты с хорошим и плохим примером: [Reels](references/standards/reel.md), [YouTube](references/standards/youtube.md), [заголовки](references/standards/headlines.md), [анонс эфира](references/standards/announcement.md), [общие правила текста](references/standards/README.md).
 - [Методика и метрики](references/method.md), [Reels и телесуфлёр](references/reels.md), [YouTube](references/long.md), [анализ через Loore](references/research.md).
+- [Согласование черновиков](references/approval.md): [скрипт](scripts/build_approval_preview.py) собирает все черновики в одну страницу, [образцы](assets/drafts).
 - [Пример данных](assets/example.json), [HTML-шаблон](assets/prompt.html), [сборщик](scripts/build.py) и [готовый пример](example.html).
 
 Для самостоятельной сборки нужен Python 3.9 или новее, дополнительные пакеты не требуются. Из папки репозитория выполните команду ниже. Укажите новые пути, если сохраняете предыдущую версию.
@@ -185,3 +186,11 @@ python3 scripts/build.py assets/example.json my-studio.html my-texts
 ```
 
 Файл HTML содержит весь текст выбранной серии. Перед отправкой проверьте его на личные данные. Скилл не содержит чужих ключей, баз клиентов и настроек доступа. Для полноценного анализа конкурентов нужны доступные источники. Продажи проверяйте по своим данным, просмотры и комментарии сами по себе их не подтверждают.
+
+Страницу на согласование из образцов соберите так:
+
+```sh
+python3 scripts/build_approval_preview.py assets/drafts my-preview.html
+```
+
+Один образец в ней специально помечен «ждёт»: в нём не заполнена цена.
