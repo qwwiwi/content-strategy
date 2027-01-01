@@ -28,11 +28,13 @@
 
 Попробуйте запрос «Сделай четыре ролика на одну тему — охват, польза, доверие и конверсия. Для каждого покажи, что зритель видит в первую секунду, что меняется ко второй и что я произношу в этот момент. Подготовь вариант Б. Укажи доказательство, объясни выбор финала и собери HTML».
 
-Для обновления попросите агента сравнить установленный content-strategy с основной веткой этого репозитория, сохранить ваши правки и обновить скилл. В новом чате вызовите $content-strategy.
+Для обновления попросите агента сравнить установленный content-strategy с основной веткой этого репозитория, сохранить ваши правки и обновить скилл. В новом чате вызовите скилл: в Codex `$content-strategy`, в Claude Code `/content-strategy`.
 
 ## Старт за три шага
 
-1. Вставьте следующий запрос в Codex. Он установит скилл из публичного репозитория в вашу личную папку навыков.
+Скилл работает в Codex и в Claude Code. Выберите то, чем пользуетесь.
+
+1. Вставьте следующий запрос в Codex или Claude Code. Агент установит скилл из публичного репозитория в вашу личную папку навыков.
 
 ```text
 Установи скилл content-strategy из https://github.com/qwwiwi/content-strategy
@@ -40,7 +42,7 @@
 Проверь, что скилл доступен. Если такая папка уже есть, сначала сравни версии.
 ```
 
-2. Откройте новый чат Codex. Замените пример ниже своим продуктом, покупателем и действием.
+2. Откройте новый чат. Замените пример ниже своим продуктом, покупателем и действием. В Claude Code вместо `$content-strategy` пишите `/content-strategy`, это касается всех примеров на этой странице.
 
 ```text
 Используй $content-strategy. Я фотограф. Продаю семейную съёмку родителям,
@@ -55,7 +57,9 @@
 
 ### Установка из терминала
 
-Если Codex CLI и Git уже установлены, для macOS, Linux или WSL выполните команды ниже. Git остановится, если папка назначения уже существует и содержит файлы.
+Нужны Git и Codex CLI или Claude Code. Команды ниже рассчитаны на macOS, Linux или WSL. Git остановится, если папка назначения уже существует и содержит файлы.
+
+Для Codex:
 
 ```sh
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
@@ -63,7 +67,15 @@ git clone https://github.com/qwwiwi/content-strategy.git "${CODEX_HOME:-$HOME/.c
 codex
 ```
 
-Альтернатива без Git — распакуйте ZIP, переименуйте папку `content-strategy-main` в `content-strategy` и положите в папку навыков Codex. Проверьте путь `~/.codex/skills/content-strategy/SKILL.md`. На Windows с обычным профилем это `%USERPROFILE%\.codex\skills\content-strategy\SKILL.md`. Для другого агента со встроенной поддержкой навыков используйте его папку скиллов или попросите прочитать локальный SKILL.md и связанные файлы.
+Для Claude Code:
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+git clone https://github.com/qwwiwi/content-strategy.git "$HOME/.claude/skills/content-strategy"
+claude
+```
+
+Альтернатива без Git — распакуйте ZIP, переименуйте папку `content-strategy-main` в `content-strategy` и положите в папку навыков. Проверьте путь: для Codex `~/.codex/skills/content-strategy/SKILL.md`, для Claude Code `~/.claude/skills/content-strategy/SKILL.md`. На Windows с обычным профилем это `%USERPROFILE%\.codex\skills\content-strategy\SKILL.md` или `%USERPROFILE%\.claude\skills\content-strategy\SKILL.md`. Для другого агента со встроенной поддержкой навыков используйте его папку скиллов или попросите прочитать локальный SKILL.md и связанные файлы.
 
 <a id="loore-cli"></a>
 ## Loore — вход и работа через CLI
@@ -110,7 +122,7 @@ sh ~/.loore/connect.sh finish
 
 ### Первая задача через CLI
 
-После запуска `codex` вставьте запрос в чат терминала. Укажите реальные ссылки. У части операций есть стоимость в монетах. Уточните лимит до массовой выгрузки.
+После запуска `codex` или `claude` вставьте запрос в чат терминала. Укажите реальные ссылки. У части операций есть стоимость в монетах. Уточните лимит до массовой выгрузки.
 
 ```text
 Используй $content-strategy и Loore. Вот три ссылки на Reels и одно
@@ -161,7 +173,10 @@ sh ~/.loore/connect.sh finish
 ## Что лежит в репозитории
 
 - [SKILL.md](SKILL.md) — рабочая инструкция агента.
+- [Недельный ритм](references/rhythm.md): шаблон, который заполняют под свой продукт.
+- Стандарты с хорошим и плохим примером: [Reels](references/standards/reel.md), [YouTube](references/standards/youtube.md), [заголовки](references/standards/headlines.md), [анонс эфира](references/standards/announcement.md), [общие правила текста](references/standards/README.md).
 - [Методика и метрики](references/method.md), [Reels и телесуфлёр](references/reels.md), [YouTube](references/long.md), [анализ через Loore](references/research.md).
+- [Согласование черновиков](references/approval.md): [скрипт](scripts/build_approval_preview.py) собирает все черновики в одну страницу, [образцы](assets/drafts).
 - [Пример данных](assets/example.json), [HTML-шаблон](assets/prompt.html), [сборщик](scripts/build.py) и [готовый пример](example.html).
 
 Для самостоятельной сборки нужен Python 3.9 или новее, дополнительные пакеты не требуются. Из папки репозитория выполните команду ниже. Укажите новые пути, если сохраняете предыдущую версию.
@@ -171,3 +186,11 @@ python3 scripts/build.py assets/example.json my-studio.html my-texts
 ```
 
 Файл HTML содержит весь текст выбранной серии. Перед отправкой проверьте его на личные данные. Скилл не содержит чужих ключей, баз клиентов и настроек доступа. Для полноценного анализа конкурентов нужны доступные источники. Продажи проверяйте по своим данным, просмотры и комментарии сами по себе их не подтверждают.
+
+Страницу на согласование из образцов соберите так:
+
+```sh
+python3 scripts/build_approval_preview.py assets/drafts my-preview.html
+```
+
+Один образец в ней специально помечен «ждёт»: в нём не заполнена цена.

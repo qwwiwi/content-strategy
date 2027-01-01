@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#103c34"/>
+<g font-family="sans-serif" font-size="92" font-weight="700" fill="#fff" text-anchor="middle">
+<text x="540" y="420">Стенка держится</text>
+<text x="540" y="540">изнутри</text>
+</g>
+<path d="M340 900h400l-50 460q-150 60-300 0z" fill="#d98a5b"/>
+<path d="M740 980q180 0 150 140t-178 130" fill="none" stroke="#d98a5b" stroke-width="48"/>
+</svg>
