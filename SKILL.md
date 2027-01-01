@@ -18,12 +18,12 @@ description: Собирай контент-стратегию под конкр�
 | Задача | Прочитай до первой строки |
 |---|---|
 | Стратегия, воронка, контент-план для бизнеса | references/strategy.md, затем references/stages.md. Сначала пойми бизнес и выбери конверсионное событие, потом раскладывай единицы контента. |
-| CJM, B2B, связь поиска и соцсетей | references/b2b-cjm.md и references/stages.md. Раздели роль покупателя, намерение и соответствие заказа условиям компании. Для готового запроса покажи прямой путь к расчёту. |
+| CJM, B2B, связь поиска и соцсетей | Начни с references/strategy.md. Если в закупке несколько участников, прочитай references/b2b-cjm.md до выбора события. Связь поиска и соцсетей – в разделе 2 этого файла. Потом собери карту по references/stages.md. |
 | Любой заголовок, первая строка, обложка | references/standards/headlines.md |
 | Reels | references/standards/reel.md, затем headlines.md |
 | Видео на YouTube | references/standards/youtube.md, затем headlines.md |
 | Анонс эфира | references/standards/announcement.md, затем headlines.md |
-| План недели, посты в каналы | references/rhythm.md, это шаблон: заполни его под человека |
+| План недели, посты в каналы | Есть открытый и закрытый канал – references/rhythm.md, это шаблон: заполни его под человека. В остальных случаях собери план по разделу 6 references/strategy.md |
 
 Общие правила текста для всех форматов – references/standards/README.md.
 
