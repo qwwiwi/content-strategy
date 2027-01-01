@@ -59,6 +59,18 @@ class RhythmTest(unittest.TestCase):
         self.assertIn("| Воскресенье | | продажа |", text)
 
 
+class StrategyTest(unittest.TestCase):
+    def test_strategy_covers_business_events_channels_and_emotion(self) -> None:
+        text = read("references/strategy.md")
+        for heading in ("Пойми бизнес", "Выбери конверсионное событие", "Разложи площадки", "Выбери категорию", "Найди эмоцию", "Собери план"):
+            self.assertRegex(text, rf"(?m)^## \d\. {heading}")
+        self.assertIn("references/strategy.md", read("SKILL.md"))
+
+    def test_description_fits_the_skill_limit(self) -> None:
+        line = next(row for row in read("SKILL.md").splitlines() if row.startswith("description: "))
+        self.assertLessEqual(len(line) - len("description: "), 1024)
+
+
 class LinksTest(unittest.TestCase):
     def test_relative_links_lead_to_existing_files(self) -> None:
         for doc in ROOT.rglob("*.md"):
