@@ -1,5 +1,6 @@
 """Checks that the skill documents stay consistent: links, sections, install paths."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -21,6 +22,30 @@ class FramingAndInstallTest(unittest.TestCase):
         readme = read("README.md")
         self.assertIn(".claude/skills/content-strategy", readme)
         self.assertIn(".codex/skills/content-strategy", readme)
+
+
+class StandardsTest(unittest.TestCase):
+    NAMES = ("reel.md", "youtube.md", "headlines.md", "announcement.md")
+
+    def test_each_standard_has_rules_and_both_examples(self) -> None:
+        for name in self.NAMES:
+            path = ROOT / "references" / "standards" / name
+            self.assertTrue(path.is_file(), f"missing {name}")
+            text = path.read_text(encoding="utf-8")
+            for heading in ("## Правила", "## Хороший пример", "## Плохой пример"):
+                self.assertTrue(heading in text, f"{name}: no {heading}")
+
+    def test_skill_says_when_to_read_each_standard(self) -> None:
+        skill = read("SKILL.md")
+        for name in self.NAMES:
+            self.assertTrue(f"references/standards/{name}" in skill, f"SKILL.md does not point to {name}")
+
+
+class LinksTest(unittest.TestCase):
+    def test_relative_links_lead_to_existing_files(self) -> None:
+        for doc in ROOT.rglob("*.md"):
+            for target in re.findall(r"\]\(([^)#:\s]+)(?:#[^)]*)?\)", doc.read_text(encoding="utf-8")):
+                self.assertTrue((doc.parent / target).exists(), f"{doc.name} -> {target}")
 
 
 if __name__ == "__main__":
