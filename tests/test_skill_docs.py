@@ -50,6 +50,14 @@ class RhythmTest(unittest.TestCase):
             self.assertTrue(f"| {day} |" in text, f"no row for {day}")
         self.assertTrue("references/rhythm.md" in read("SKILL.md"), "SKILL.md does not point to rhythm.md")
 
+    def test_both_week_tables_have_a_stage_column(self) -> None:
+        text = read("references/rhythm.md")
+        tables = [line for line in text.splitlines() if line.startswith("| День |")]
+        self.assertEqual(len(tables), 2)
+        for header in tables:
+            self.assertIn("| Этап |", header)
+        self.assertIn("| Воскресенье | | продажа |", text)
+
 
 class LinksTest(unittest.TestCase):
     def test_relative_links_lead_to_existing_files(self) -> None:
